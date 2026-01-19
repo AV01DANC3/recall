@@ -21,6 +21,11 @@
 FetchContent_Declare(fmt GIT_REPOSITORY https://github.com/fmtlib/fmt.git GIT_TAG 11.2.0)
 FetchContent_MakeAvailable(fmt)
 
+set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+
+find_package(re2c REQUIRED)
+find_package(BISON 3.0 REQUIRED)
+
 add_library(recall STATIC
     include/hello.hpp
     src/hello.cpp
