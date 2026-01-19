@@ -26,9 +26,29 @@ set(CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 find_package(re2c REQUIRED)
 find_package(BISON 3.0 REQUIRED)
 
+set(LEXER_CPP_OUT "${CMAKE_CURRENT_BINARY_DIR}/RecallLexer.gen.cpp")
+
+set(PARSER_HPP_OUT "${CMAKE_CURRENT_BINARY_DIR}/RecallParser.gen.hpp")
+set(PARSER_CPP_OUT "${CMAKE_CURRENT_BINARY_DIR}/RecallParser.gen.cpp")
+
+add_custom_command(OUTPUT "${LEXER_CPP_OUT}"
+    DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/src/recall.re
+    COMMAND re2c::re2c ARGS -o ${LEXER_CPP_OUT} ${CMAKE_CURRENT_SOURCE_DIR}/src/recall.re
+)
+
+bison_target(PARSER "${CMAKE_CURRENT_SOURCE_DIR}/src/recall.y" "${PARSER_CPP_OUT}" DEFINES_FILE "${PARSER_HPP_OUT}")
+
 add_library(recall STATIC
     include/hello.hpp
     src/hello.cpp
+
+    ${LEXER_CPP_OUT}
+    ${PARSER_HPP_OUT}
+    ${PARSER_CPP_OUT}
+)
+
+target_include_directories(recall PRIVATE
+    ${CMAKE_CURRENT_BINARY_DIR}
 )
 
 target_include_directories(recall PUBLIC
